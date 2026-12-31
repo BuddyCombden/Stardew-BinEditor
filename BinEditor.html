@@ -424,6 +424,8 @@ button.sp-o,button.sp-o:hover,button.sp-o.on{background:var(--c);background-clip
 .joyr{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;line-height:1.35}.joy{position:relative;flex:none;width:68px;height:68px;padding:0;border-radius:50%;background:rgba(18,21,26,.78);border:1px solid var(--line-strong);line-height:0;color:var(--mut);cursor:grab;touch-action:none;min-height:0}.joy:hover{background:rgba(30,34,42,.95);color:var(--text)}.joy.on{cursor:grabbing;border-color:var(--acc)}.joy svg{display:block;margin:auto;pointer-events:none}.joy i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--acc);pointer-events:none}.joy:hover i,.joy.on i{background:var(--acc-strong)}
 #livEye{position:absolute;background:rgba(18,21,26,.98);border:1px solid var(--line-strong);border-radius:12px;padding:11px 12px 12px;z-index:7;font-size:12.5px;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;overflow-y:auto;box-sizing:border-box}.ey-h{display:flex;align-items:center;gap:8px}.ey-h>div{flex:1;min-width:0}.ey-h b{display:block;font-size:15px}.ey-h b,.ey-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.ey-h span{color:var(--mut)}.ey-v{position:relative;flex:none;border-radius:8px;overflow:hidden;background:#101318;line-height:0}.ey-v canvas{width:100%;height:290px;display:block;cursor:grab;touch-action:none}.ey-v .joy{position:absolute;right:8px;bottom:8px}.ey-v .joyr{position:static}.ey-v .joyr span{display:none}.ey-w{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);line-height:1.4;pointer-events:none}.ey-f{display:flex;align-items:center;gap:8px;color:var(--mut)}.ey-f>span{flex:1;min-width:0}
 
+.addg{display:grid;grid-template-columns:repeat(4,auto);gap:5px;margin-bottom:6px}.addg button{display:flex;align-items:center;justify-content:center;gap:5px;padding-left:6px;padding-right:6px;line-height:1}.addg svg{flex:none;opacity:.75;display:block}
+.addg span{transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -483,7 +485,7 @@ button.sp-o,button.sp-o:hover,button.sp-o.on{background:var(--c);background-clip
   <!-- COLLECTIONS -->
   <section class="tab" id="tab-colls">
     <div class="side">
-      <div class="row"><button id="colAdd" class="sm">+ Item group</button><button id="colAddGen" class="sm">+ Generic</button><button id="colAddTrash" class="sm" title="A group of trash items that Common rolls come from">+ Trash group</button><button id="colAddEvt" class="sm" title="A group that takes over the roll during a festival, weather or picking day">+ Event group</button></div>
+      <div class="addg" id="colAdds"><button class="sm" data-newg="Trash" title="New trash group: what Common rolls give" aria-label="New trash group"><span>Trash</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 1.500v9M1.500 6h9"/></svg></button><button class="sm" data-newg="Standard" title="New item group: what Uncommon and better rolls give" aria-label="New items group"><span>Items</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 1.500v9M1.500 6h9"/></svg></button><button class="sm" data-newg="Event" title="New event group: takes over the roll on its days" aria-label="New event group"><span>Event</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 1.500v9M1.500 6h9"/></svg></button><button class="sm" data-newg="Ransack" title="New group of items for ransacking" aria-label="New ransack group"><span>Ransack</span><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 1.500v9M1.500 6h9"/></svg></button></div>
       <div class="row"><input id="colFilter" placeholder="Filter…" style="flex:1;padding-right:26px" autocomplete="off"><button class="sm ghost" id="colFilterClear" title="Clear (Esc)" style="visibility:hidden;margin-left:-34px">✕</button></div>
       <div id="colList" class="list"></div>
     </div>
@@ -1047,7 +1049,7 @@ function allPacks0(){ const withMaps=new Set(Object.values(TMX).filter(t=>t&&!t.
 function canPack(c){ return pmemo('cpk', c.uid, ()=>canPack0(c)); }
 function canPack0(c){ const cr=customRegionOf(c.map); if (cr) return cr; const v=(typeof canVersion==='function')? canVersion(c) : null; return (v && v.only && v.pack) || mapRegionId(c.map); }
 // kind 'loot' = the groups Uncommon and up roll from; 'trash' = the trash groups every Common roll comes from
-var CATS=['Standard','Trash','Event','Ransack'], LEVELS=[['global','Global'],['region','Region'],['map','Map'],['can','Individual can']], USE_RANK={global:0,region:1,map:2,can:3};
+var CATS=['Trash','Event','Standard','Ransack'], LEVELS=[['global','Global'],['region','Region'],['map','Map'],['can','Individual can']], USE_RANK={global:0,region:1,map:2,can:3};
 function bandAllowed(c, rid){ const cat=catOf(c), common=rid===((S.rarities[0]||{}).id||'common'); return cat==='Trash'? common : cat==='Ransack'? true : !common; }
 // where a loot group is used. Cans (and map pools) on maps where cans can't be searched (festival / event maps, indoors,
 // blocked by hand) aren't counted: they're kept in the data but left out of bins.json, so they never roll. They're in u.off.
@@ -1144,7 +1146,7 @@ function poolStatusHTML(sel){ const [k,v]=sel.split(/:(.*)/); if (k==='can') ret
   return `<div class="card" style="font-size:12.5px">${lines.join('<br>')}</div>`; }
 // the Game Maps tab: set the Global / region / map pools for this map's cans
 function mapPoolsHTML(loc){ const pk=lootRegion(mapRegionId(loc)), mr=mapRoot(loc); const LV=[['global','Global'],['pack:'+pk,'Region · '+packName(pk)],['map:'+mr, mr===loc? 'This map' : 'Map · '+mr]]; const use=poolLevels(loc);
-  return `${secH('pools','Trash can pools')}${!secOpen('pools')?'':`<div class="card"><div class="dim" style="font-size:11.5px;margin-bottom:6px">${poolRuleHTML()}</div>${['loot','trash'].map(kind=>{
+  return `${secH('pools','Trash can pools')}${!secOpen('pools')?'':`<div class="card"><div class="dim" style="font-size:11.5px;margin-bottom:6px">${poolRuleHTML()}</div>${['trash','loot'].map(kind=>{
     const ids=LV.map(([sc])=>scopeIds(sc,kind).filter(id=>{ const x=coll(id); return x&&!x.event&&!!x.trash===(kind==='trash'); }));
     const top=[2,1,0].find(i=>ids[i].length && use.includes(LV[i][0]));
     return `<div style="margin-top:6px"><b>${kind==='trash'?'Trash groups':'Loot groups'}</b> <span class="dim" style="font-size:11px">${kind==='trash'?'every Common roll':'Uncommon and up'}</span>
@@ -1157,8 +1159,8 @@ function bindMapPools(loc, after){ const pk=lootRegion(mapRegionId(loc)); const 
   for (const kind of ['loot','trash']) LV.forEach((sc,i)=>bindCombo(`mpool_${kind}_${i}`, ()=>S.collections.filter(c=>!c.event && !!c.trash===(kind==='trash') && !scopeIds(sc,kind).includes(c.id)).map(c=>({id:c.id, label:c.name, group:(LEVELS.find(x=>x[0]===c.level)||[,'No level'])[1]})).sort(byLevel(scopeLevel(sc))),
     o=>{ scopeIds(sc,kind).push(o.id); done(); }, {sort:byLevel(scopeLevel(sc))}));
   $$('#mapInsp [data-mpoolrm]').forEach(b=>b.onclick=()=>{ const [kind,sc,id]=b.dataset.mpoolrm.split('|'); const a=scopeIds(sc,kind); const i=a.indexOf(id); if (i>=0) a.splice(i,1); done(); });
-  $$('#mapInsp [data-mpoolnew]').forEach(b=>b.onclick=async ()=>{ const [kind,sc]=b.dataset.mpoolnew.split('|'); const n=await dlg(`Name of the new ${kind} group?`,{input:(sc==='global'?'Global':sc.startsWith('pack:')?packName(sc.slice(5)):loc)+(kind==='trash'?' trash':' loot')}); if (!n) return;
-    const c= kind==='trash'? newTrashGroup(n) : (()=>{ const x={id:uid('lg'), name:n, group:'Standard', level:scopeLevel(sc), tags:[], bands:{}}; S.collections.push(x); return x; })(); scopeIds(sc,kind).push(c.id); toast(`Made "${n}" — add items on Item Groups`); done(); });
+  $$('#mapInsp [data-mpoolnew]').forEach(b=>b.onclick=async ()=>{ const [kind,sc]=b.dataset.mpoolnew.split('|'); const n=await dlg(`Name of the new ${kind==='trash'?'trash':'item'} group?`,{input:(sc==='global'?'Global':sc.startsWith('pack:')?packName(sc.slice(5)):loc)+(kind==='trash'?' Trash':' Items')}); if (!n) return;
+    const c= kind==='trash'? newGroup('Trash',n) : newGroup('Standard',n,{level:scopeLevel(sc)}); scopeIds(sc,kind).push(c.id); toast(`Made "${n}" — add items on Item Groups`); done(); });
   $$('#mapInsp [data-pool-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); ui.poolSel=a.dataset.poolGoto; switchTab('tables'); }); }
 const liveTrash = list => list.filter(g=>!g.blocked && !g.overridden);
 function canGroups(c){ return scopeGroups('can:'+c.uid, c.blocked||[]); }
@@ -1317,8 +1319,11 @@ function bindCombo(id, getList, onPick, opt={}){
     else if (e.key==='Enter'){ e.preventDefault(); if (inp.value.trim() || cur.length) pick(cur[sel]); }
     else if (e.key==='Escape'){ box.hidden=true; } });
 }
-function newTrashGroup(name){ const c={id:uid('tg'), name:name||'New trash group', group:'Trash', tags:[], trash:true, bands:{common:[]}}; S.collections.push(c); return c; }
-function newEventGroup(maps){ const id=uid('evt'); const c={id, name:'New event', group:'Events', tags:[], bands:{}, event:{trigger:'evt:'+id, chance:50, start:null, end:null, requireMods:[], excludeMods:[], regions:[], maps:maps||[]}}; S.collections.push(c); return c; }
+// a new group: "New Items", "New Items 2", ... with the ID items_new, items_new_2, ... A name typed by the user only replaces the title
+const NEWG={Trash:['New Trash','trash_new'], Standard:['New Items','items_new'], Event:['New Event','event_new'], Ransack:['New Ransack Items','ransack_new']};
+const numbered=(b,sep,has)=>{ let s=b, n=2; while (has(s)) s=b+sep+(n++); return s; };
+const newGroupName=cat=>numbered(NEWG[cat][0],' ',s=>S.collections.some(c=>ieq(c.name||'',s)));
+function newGroup(cat, name, o={}){ const c={id:numbered(NEWG[cat][1],'_',s=>S.collections.some(c=>ieq(c.id,s))), name:name||newGroupName(cat), group:cat, tags:[], bands:{}, ...o}; if (cat==='Trash'){ c.trash=true; c.bands={common:[]}; } if (cat==='Event') c.event={trigger:'evt:'+c.id, chance:50, start:null, end:null, requireMods:[], excludeMods:[], regions:[], maps:o.maps||[]}; delete c.maps; S.collections.push(c); return c; }
 const bandsOf = c => S.rarities.map(r=>r.id).filter(id=>c && c.bands && c.bands[id]);
 
 /* ============================================================
@@ -1421,52 +1426,26 @@ function seed(){ return MOD_RAW ? convertMod(MOD_RAW) : convertMod({}); }
 
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) S = JSON.parse(raw); } catch(e) {}
 if (!S || S.version!==2) S = seed();
-function legacyRansack(){ // older saves and project files used "pillage"
-  if (!S || typeof S!=='object') return;
-  for (const [a,b] of [['pillage','ransack'],['pillageMisc','ransackMisc'],['pillageLocations','ransackLocations']]) if (a in S){ if (!(b in S)) S[b]=S[a]; delete S[a]; }
-  if (S.modFiles && S.modFiles['pillage.json'] && !S.modFiles['ransack.json']){ S.modFiles['ransack.json']=S.modFiles['pillage.json']; delete S.modFiles['pillage.json']; }
-  const t=JSON.stringify(S); if (/"pil(loc)?_/.test(t)) S=JSON.parse(t.replace(/"pilloc_/g,'"ransackloc_').replace(/"pil_/g,'"ransack_'));
-  if (S.config) for (const k of Object.keys(S.config)) if (/pillag/i.test(k)){ const nk=k.replace(/Pillag(e|ing)/g,m=>m==='Pillage'?'Ransack':'Ransacking').replace(/pillag(e|ing)/g,m=>m==='pillage'?'ransack':'ransacking'); if (!(nk in S.config)) S.config[nk]=S.config[k]; delete S.config[k]; }
-}
-// 2026-12-28: the two generics the mod never had (now Map forage and Nearby fish), and Common items left hidden in loot groups that can't use them
-function dropOldParts(){ const G={seasonal_forage:'seasonal_map_forage_random', nearby_fish:'nearby_fish_random'}; let g=0, n=0;
-  const fix=it=>{ if (it && it.kind==='generic' && G[it.generic]){ it.generic=G[it.generic]; it.name=GENERICS[it.generic].name; delete it.orig; g++; } };
-  for (const c of S.collections||[]) for (const b of Object.values(c.bands||{})) (b||[]).forEach(fix); for (const p of S.ransack||[]) (p.items||[]).forEach(fix);
-  if (!S.noHiddenCommon1){ const id=((S.rarities||[])[0]||{}).id||'common'; for (const c of S.collections||[]) if (['Standard','Event'].includes(catOf(c)) && c.bands && c.bands[id]){ n+=c.bands[id].length; delete c.bands[id]; } S.noHiddenCommon1=true; } }
-function fixup(){ fixup0(); dropOldParts(); }
-function fixup0(){ legacyRansack(); for (const k of ['modFiles','customItems','mapMeta','ransackLocations','ransackMisc','gameItems','priceOverrides']) S[k] ||= {};
+function fixup(){ for (const k of ['modFiles','customItems','mapMeta','ransackLocations','ransackMisc','gameItems','priceOverrides']) S[k] ||= {};
   if (!S.packs) S.packs = clone(DEFAULT_PACKS);
   if (!S.islands1){ // 2026-12-28: the Ginger Island maps (with GI Extra Locations') and the Downtown Zuzu resort are a region of their own
     S.customRegions ||= []; if (!customReg('Islands')) S.customRegions.push({id:'Islands', name:'Islands', maps:['Island*','Caldera','Volcano*','LeoTreeHouse','QiNutRoom','CaptainRoom','GiEX_*','Custom_DTZ_Resort*']}); S.islands1=true; }
   if (!S.machines) S.machines = convertMachines(MOD_RAW||{});
   seedVanillaRecycler();
-  const OLD=['#b9b0a0','#86b86b','#64acd8','#b77ad8','#e7a63c']; const OLD2=['#ecebe2', '#9fe08a', '#62aef2', '#b98af2', '#f2c440']; // the mod's own colours since 2026-12-30: slate, grey, iron brown, gold, iridium purple (Sparkles.cs)
-  S.rarities.forEach((r,i)=>{ if (OLD[i]===r.color || OLD2[i]===r.color) r.color=RARITY_COLORS[i]; });
   migrateBands(S);
   migrateRoll(S, MOD_RAW);
   migrateRansack(S);
   migratePools(S);
   migrateTrash(S);
-  if ((S.fishVersion||0) < 1){ const pil=id=>(S.ransack||[]).some(p=>(p.groups||[]).includes(id)) || Object.values(S.ransackLocations||{}).some(t=>(t.groups||[]).includes(id)); let n=0;
-    for (const c of S.collections){ if (c.event || pil(c.id)) continue; for (const [r,list] of Object.entries(c.bands||{})){ const k=list.filter(i=>!(i.kind==='generic'&&i.generic==='nearby_fish')); n+=list.length-k.length; if (k.length!==list.length){ if (k.length) c.bands[r]=k; else delete c.bands[r]; } } }
-    S.fishVersion=1; if (n) setTimeout(()=>toast(`Nearby fish is now its own loot group (from each can's water) — took the old Nearby fish item out of ${n} list(s)`),1500); }
   for (const p of S.ransack||[]){ const obs=objectsOf(p); if (obs.length && !p.sprites.some(x=>x.label)) obs.forEach((ob,k)=>{ p.sprites[ob.anchor].label = obs.length>1? `${p.name} ${k+1}` : p.name; }); }
   S.ransackMisc.spots ||= [];
   S.customSpots ||= [];
-  if (!S.modRename1){ let n=0; for (const c of S.cans||[]) for (const k of ['mods','notMods']) if ((c[k]||[]).some(m=>modRename(m)!==m)){ c[k]=c[k].map(modRename); n++; } S.modRename1=true; if (n) setTimeout(()=>toast(`${n} can${n===1?'':'s'} pointed at an old mod ID (East Scarp's LemurKat.EastScarpe.CP) — now Lemurkat.EastScarp`),1500); }
-  if (!S.noCanRegion1){ for (const c of S.cans||[]) delete c.region; S.noCanRegion1=true; } // a can's region is its map's pack (Trash Cans), not a hand-set name
   S.poolMeta ||= {packs:{}, maps:{}}; S.poolMeta.packs ||= {}; S.poolMeta.maps ||= {}; S.poolDone ||= {};
-  if (S.poolAlias){ for (const [k,v] of Object.entries(S.poolAlias)) if (v && v!==k && !(S.poolAlias[v])) (S.poolMeta.packs[k] ||= {}).parent=v; delete S.poolAlias; }
-  function fixupBands1(){ // 2026-12-09: Standard and Event groups have no Common; Trash groups only Common (removed bands kept in S.removedBands)
-    const C0=(S.rarities[0]||{}).id||'common'; S.removedBands ||= {};
-    for (const c of S.collections||[]){ const cat=c.trash? 'Trash' : c.event? 'Event' : c.group==='Ransack'? 'Ransack' : 'Standard'; if (cat==='Ransack') continue;
-      for (const rid of Object.keys(c.bands||{})){ const bad = cat==='Trash'? rid!==C0 : rid===C0; if (bad){ if ((c.bands[rid]||[]).length) (S.removedBands[c.id] ||= {})[rid]=c.bands[rid]; delete c.bands[rid]; } } }
-    S.bands1=true; }
   if (!S.cat4){ // 2026-12-09: loot group categories are Trash, Standard, Event and Ransack
     const rs=new Set([...(S.ransack||[]).flatMap(p=>rgAllIds(p)), ...(S.customSpots||[]).flatMap(t=>Object.values(t.loot||{}).flatMap(v=>(v&&v.groups)||[]))]);
-    for (const c of S.collections||[]) c.group = c.trash? 'Trash' : c.event? 'Event' : (rs.has(c.id) || /^(pillage|ransack)$/i.test(c.group||''))? 'Ransack' : 'Standard';
+    for (const c of S.collections||[]) c.group = c.trash? 'Trash' : c.event? 'Event' : (rs.has(c.id) || /^ransack$/i.test(c.group||''))? 'Ransack' : 'Standard';
+    for (const c of S.collections||[]) for (const r of Object.keys(c.bands||{})) if (!bandAllowed(c,r)) delete c.bands[r]; // Common is only for Trash and Ransack
     S.cat4=true; }
-  if (!S.bands1) fixupBands1();
   if (!S.themes1){ // 2026-12-10, D-051: theme rules become themes (keywords + loot and trash groups)
     S.themes ||= []; const has=id=>(S.collections||[]).some(c=>c.id===id);
     for (const r of S.themeRules||[]){ const parts=String(r.table||'').replace(/^th_/,'').split('+').filter(Boolean); if (!parts.length) continue;
@@ -1482,32 +1461,17 @@ function fixup0(){ legacyRansack(); for (const k of ['modFiles','customItems','m
       if (!dates.length && old) note=(note? note+' ' : '')+`Was triggered by: ${eventLabel(old)}. Give it dates.`;
       c.event={trigger:'evt:'+c.id, chance:+E.chance||0, dates, regions:[], maps:E.maps||[], duration:dur, legacyId:E.legacyId, note}; }
     S.events2=true; }
-  if (!S.emptyItems1){ // 2026-12-24: loot items with no item (from an empty legacy_cans.json entry) broke their group's page; WitchSwamp extras removed
-    let n=0; for (const c of S.collections||[]) for (const [k,list] of Object.entries(c.bands||{})){ const keep=(list||[]).filter(it=>!(it && it.kind!=='generic' && !it.itemId)); n+=(list||[]).length-keep.length; c.bands[k]=keep; }
-    for (const c of (S.collections||[]).filter(c=>c.id==='legacy_WitchSwamp' || /^WitchSwamp extras$/i.test(c.name||''))){ dropCollectionRefs(c.id); S.collections=S.collections.filter(x=>x!==c); n++; }
-    if (n) console.info(`Removed ${n} empty loot item(s) / group(s)`); S.emptyItems1=true; }
-  if (!S.fishGen1){ // 2026-12-24: the old "Nearby fish" generic (never resolved by the mod) becomes Nearby fish (random each)
-    let n=0; const fix=it=>{ if (it && it.kind==='generic' && it.generic==='nearby_fish'){ it.generic='nearby_fish_random'; it.name=GENERICS.nearby_fish_random.name; n++; } };
-    for (const c of S.collections||[]) for (const list of Object.values(c.bands||{})) (list||[]).forEach(fix);
-    if (n) console.info(`Nearby fish generic: ${n} item(s) converted`); S.fishGen1=true; }
   if (!S.events3){ // 2026-12-23: dates + days after the last date become a start and an end (with hours); events can need mods
     for (const c of S.collections||[]){ if (!c.event) continue; const E=c.event; if (!E.start || !E.end){ const w=evFromDates(E.dates, E.duration); if (w){ E.start=w.start; E.end=w.end; } }
       delete E.dates; delete E.duration; E.requireMods ||= []; E.excludeMods ||= []; E.cans ||= []; if (/^events\.json:/.test(E.note||'') || /Give it dates\./.test(E.note||'')) delete E.note; }
     S.events3=true; }
   if (!S.noRulesGen1){ // 2026-12-10, D-042: per-item rules are dropped; D-049: the older generics become the new seasonal ones
-    const OLD={seasonal_flower:'seasonal_flower_single', seasonal_crop:'seasonal_crop_single', seasonal_seeds:'seasonal_seed_single', seasonal_fruit:'seasonal_fruit_single', seasonal_vegetable:'seasonal_vegetable_single'}; let nr=0, ng=0;
-    const fix=it=>{ if (!it || typeof it!=='object') return; for (const k of ['minTier','from','to','condition']) if (it[k]!==undefined){ delete it[k]; nr++; }
-      if (it.kind==='generic' && OLD[it.generic]){ it.generic=OLD[it.generic]; it.name=GENERICS[it.generic].name; delete it.orig; ng++; } };
+    const OLD={seasonal_flower:'seasonal_flower_single', seasonal_crop:'seasonal_crop_single', seasonal_seeds:'seasonal_seed_single', seasonal_fruit:'seasonal_fruit_single', seasonal_vegetable:'seasonal_vegetable_single'}; 
+    const fix=it=>{ if (!it || typeof it!=='object') return; for (const k of ['minTier','from','to','condition']) if (it[k]!==undefined)delete it[k];
+      if (it.kind==='generic' && OLD[it.generic]){ it.generic=OLD[it.generic]; it.name=GENERICS[it.generic].name; delete it.orig; } };
     for (const c of S.collections||[]) for (const b of Object.values(c.bands||{})) (b||[]).forEach(fix);
     for (const p of S.ransack||[]) (p.items||[]).forEach(fix);
-    S.removedRules1={rules:nr, generics:ng}; S.noRulesGen1=true; }
-  if (!S.trashNoQ1){ for (const c of S.collections||[]) if (c.trash) for (const b of Object.values(c.bands||{})) for (const it of b||[]) delete it.quality; S.trashNoQ1=true; } // 2026-12-10: trash is never given with quality stars
-  if (!S.noMapRansack1){ // 2026-12-09: map-level ransack loot removed; ransack groups and custom spots carry their own loot
-    const ids=new Set(Object.values(S.ransackLocations||{}).flatMap(t=>t.groups||[]));
-    const usedElse=id=>(S.ransack||[]).some(p=>rgAllIds(p).includes(id)) || (S.customSpots||[]).some(t=>Object.values(t.loot||{}).some(v=>((v&&v.groups)||[]).includes(id))) || [S.pools, S.trashPools].some(P=>P && [P.global||[], ...Object.values(P.packs||{}), ...Object.values(P.maps||{})].some(a=>(a||[]).includes(id))) || (S.cans||[]).some(c=>(c.groups||[]).includes(id)||(c.trashGroups||[]).includes(id));
-    const gone=[...ids].filter(id=>/^ransackloc_/.test(id) && !usedElse(id)); S.collections=S.collections.filter(c=>!gone.includes(c.id));
-    if (Object.keys(S.ransackLocations||{}).length) S.prevRansackLocations=S.ransackLocations; S.ransackLocations={};
-    for (const p of S.ransack||[]) delete p.useLocationTable; S.noMapRansack1=true; }
+    S.noRulesGen1=true; }
   if (!S.ransackRegions1){ // 2026-12-08: ransack regions for Red Panda Bazaar, Mt. Vapius and Downtown Zuzu
     const add=[{id:'RedPandaBazaar', name:'RedPandaBazaar', garbageDay:'Thu', locations:['Custom_RedPanda*','Custom_BazaarWest*','Custom_MirrorLake*','Custom_LiQingFeng*','Custom_ChenQiShop*','Custom_ArtisanShop*','Custom_FarmerShop*','Custom_LaoLiuGallery*','Custom_LindenHouse*','Custom_MapleBridge','Custom_MarlinShop*','Custom_PlantResearch','Custom_RedemptionCouponShop*','Custom_SandalwoodHotel*','Custom_ShiFuShanHouse*','Custom_ToolShop']},
       {id:'MtVapius', name:'MtVapius', garbageDay:'Sun', locations:['Lumisteria.MtVapius_*']},
@@ -1518,17 +1482,6 @@ function fixup0(){ legacyRansack(); for (const k of ['modFiles','customItems','m
   if (!S.oneItem1){ for (const p of S.ransack){ p.min=1; p.max=1; } for (const t of S.customSpots){ t.min=1; t.max=1; } S.oneItem1=true; } // ransacking finds one item; quantities live on the loot items
   if (!S.plantGone1){ const gone=S.ransack.filter(p=>p.plant).map(p=>p.id); S.ransack=S.ransack.filter(p=>!p.plant); S.ransackMisc.spots=S.ransackMisc.spots.filter(x=>!gone.includes(x.Type));
     delete S.ransackMisc.fruitTreeType; delete S.ransackMisc.cropType; S.plantGone1=true; }
-  if (!S.wipeManual1){ // asked for on 2026-12-06: start the hand-made parts again from the mod's own files
-    try { const snap=JSON.stringify(S); fdb().then(db=>{ const tx=db.transaction('h','readwrite'); tx.objectStore('h').put({at:new Date().toISOString(), state:snap},'prewipe'); }).catch(()=>{}); } catch(e){}
-    const R=MOD_RAW||{}; const orig=new Set(((R.bins&&R.bins.Bins)||[]).map(b=>b.Id+'|'+String(b.Asset||'').replace(/^Maps[\\/]/,'')));
-    const n={el:0, sp:0, bl:0, cans:0, rem:0}; S.eligibility ||= {};
-    const T0=S.eligibility.trash||{}; n.el+=(T0.allow||[]).length+(T0.block||[]).length; S.eligibility.trash={allow:[], block:[]};
-    const M=S.ransackMisc, defEx=(R.ransack&&R.ransack.ExcludeLocations)||[]; n.el+=(M.allow||[]).length+(M.exclude||[]).filter(x=>!defEx.includes(x)).length; M.allow=[]; M.exclude=[...defEx];
-    n.sp=(M.spots||[]).length; M.spots=[]; n.bl=(M.blocked||[]).length; M.blocked=[]; if (M.severity) M.severity.spots=[];
-    for (const c of S.cans) if (c.source==='vanilla' && c.removed){ c.removed=false; n.rem++; }
-    const before=S.cans.length; S.cans=S.cans.filter(c=>c.source!=='mod' || orig.has(c.id+'|'+c.map)); n.cans=before-S.cans.length;
-    S.wipeManual1=new Date().toISOString(); setTimeout(()=>{ try { save(); } catch(e){} }, 2500);
-    setTimeout(()=>toast(`Cleared hand-made data: ${n.el} allow/block entries, ${n.sp} added + ${n.bl} blocked ransack spots, ${n.cans} added cans, ${n.rem} removed base-map cans brought back (a copy of the old state is kept in the browser)`),1800); }
   normCommon(); S.blankMaps ||= []; S.themeRules ||= []; S.config = {...CFG, ...(S.config||{})}; }
 fixup();
 
@@ -2931,7 +2884,6 @@ async function ingestFiles(fileList, kind){
     const n=f.name.toLowerCase();
     if (n==='objects.json' || n==='bigcraftables.json'){ const d=parseLoose(await f.text()); const pre=n==='objects.json'?'(O)':'(BC)';
       for (const [id,o] of Object.entries(d)) if (o && typeof o==='object'){ S.gameItems[pre+id]=[o.Name||id, +o.Price||0, o.Texture? texKey(o.Texture) : (pre==='(O)'?'springobjects':'craftables'), o.SpriteIndex??(isNaN(+id)?0:+id), '', o.Edibility??-300, o.Category??0]; if (o.Type==='Arch') S.gameItems[pre+id][8]='Arch'; if (Array.isArray(o.ContextTags)) noteFlavTags(pre+id, o.ContextTags); gameN++; } }
-    else if (n==='pillage.json' && !S.modFiles['ransack.json']) S.modFiles['ransack.json']={path:f.webkitRelativePath||f.name, text:await f.text(), loaded:new Date().toISOString()};
     else if (MOD_FILES.includes(n)) S.modFiles[f.name]={path:f.webkitRelativePath||f.name, text:await f.text(), loaded:new Date().toISOString()};
   }catch(e){ console.warn(f.name, e); } }
   await registerKnownSheets();
@@ -3777,7 +3729,7 @@ function pbDo(k){ if (k==='0'){ ui.play=!ui.play; if (ui.play) wxStart(); } else
 /* ---------- weather ---------- */
 // how each moving thing goes with the map's clock: 'always' at its own speed, also while the clock stands; 'pause': stops with the clock; 'match': as fast as the clock runs
 const LV_DEF={ts:{anim:'always',wx:'always',char:'always',crit:'always',swim:'always'}, crit:{amt:100,mode:'dyn',cap:40,rare:true,tip:true,off:{}}, fish:{amt:100,mode:'dyn',cap:60,vary:true,shade:'dyn',tip:true,rot:true,off:{},ang:{}}, tgt:{crit:'solid',swim:'solid',char:'solid'}, open:{}};
-var LVS=(()=>{ let o={}; try { o=JSON.parse(localStorage.getItem('br-living')||'{}')||{}; } catch(e){} const f=o.fish; if (f && !f.shade) f.shade= f.look==='shadow'? 'only' : f.shadow===false? 'none' : 'dyn'; if (f && typeof f.vary==='number') f.vary=f.vary>0; if (f) for (const k in f) if (!(k in LV_DEF.fish)) delete f[k]; for (const q of [o.crit,o.fish]) if (q && q.amt>200) q.amt=200; return {tgt:{...LV_DEF.tgt,...o.tgt}, ts:{...LV_DEF.ts,...o.ts}, crit:{...LV_DEF.crit,...o.crit}, fish:{...LV_DEF.fish,...o.fish}, open:{...o.open}}; })();
+var LVS=(()=>{ let o={}; try { o=JSON.parse(localStorage.getItem('br-living')||'{}')||{}; } catch(e){} return {tgt:{...LV_DEF.tgt,...o.tgt}, ts:{...LV_DEF.ts,...o.ts}, crit:{...LV_DEF.crit,...o.crit}, fish:{...LV_DEF.fish,...o.fish}, open:{...o.open}}; })();
 const lvSave=()=>{ try { localStorage.setItem('br-living', JSON.stringify(LVS)); } catch(e){} };
 const tsRate=k=>{ const m=LVS.ts[k]; return m==='pause'? (ui.play?1:0) : m==='match'? (ui.play?ui.pspd:0) : 1; };
 var CLK={anim:0,char:0,wx:0}; const clkT=k=>VCV? performance.now() : CLK[k]; // the previews on other pages have no clock of their own
@@ -4425,7 +4377,7 @@ const FANG_OFF=new Set(['Angler','Ms. Angler','Blue Discus','Stonefish','Mutant 
 function fishAuto(id){ let v=FANG.get(id); if (v) return v; const k=String(id).replace(/^\(O\)/,''), n=String((fishData().fish||{})[k]||'').split('/')[0]; if (/^\d+$/.test(k)){ v=FANG_LOCK.has(n)?'lock':FANG_OFF.has(n)?'off':'on'; FANG.set(id,v); return v; } const I=anItemImg(id); if (!I) return 'on'; v='on'; try { const c=document.createElement('canvas'); c.width=I.w; c.height=I.h; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(I.im,I.sx,I.sy,I.w,I.h,0,0,I.w,I.h); const D=g.getImageData(0,0,I.w,I.h).data; let N=0,sx=0,sy=0,xx=0,yy=0,xy=0; for (let y=0;y<I.h;y++) for (let q=0;q<I.w;q++) if (D[(y*I.w+q)*4+3]>40){ N++; sx+=q; sy+=y; xx+=q*q; yy+=y*y; xy+=q*y; } if (N>4){ const a=xx/N-(sx/N)**2, b=yy/N-(sy/N)**2, c2=xy/N-sx*sy/N/N, d=Math.sqrt((a-b)**2/4+c2*c2), e=((a+b)/2+d)/Math.max(.1,(a+b)/2-d), t=Math.atan2(2*c2,a-b)*28.648; v= e>=1.5&&t<-22&&t>-70? 'on' : e>=1.8&&Math.abs(t)>70? 'lock' : 'off'; } } catch(e){} FANG.set(id,v); return v; }
 // how one fish is drawn: {lock: never turns with the way it swims, on: turned by deg (15° steps, clockwise), deg, flip: 0 none, 1 left-right, 2 upside down, 3 both}. First flipped, then turned: that should give a fish lying level, facing right
 const FCFG=new Map(), fcfgAuto=id=>{ const v=fishAuto(id); return {lock:v==='lock',on:v==='on',deg:45,flip:0}; };
-function fishCfg(id){ let c=FCFG.get(id); if (c) return c; const o=LVS.fish.ang[id], a=fcfgAuto(id); c= typeof o==='string'? {lock:o==='lock',on:o==='on',deg:45,flip:0} : o? {...a,...o} : a; const t=(c.on?c.deg:0)*Math.PI/180; c.co=Math.cos(t); c.si=Math.sin(t); c.fx=c.flip&1?-1:1; c.fy=c.flip&2?-1:1; if (FANG.has(id)) FCFG.set(id,c); return c; }
+function fishCfg(id){ let c=FCFG.get(id); if (c) return c; const o=LVS.fish.ang[id], a=fcfgAuto(id); c= o? {...a,...o} : a; const t=(c.on?c.deg:0)*Math.PI/180; c.co=Math.cos(t); c.si=Math.sin(t); c.fx=c.flip&1?-1:1; c.fy=c.flip&2?-1:1; if (FANG.has(id)) FCFG.set(id,c); return c; }
 function fishCfgSet(id, o){ const {lock,on,deg,flip}={...fishCfg(id),...o}, c={lock,on,deg,flip}, a=fcfgAuto(id); if (lock===a.lock && on===a.on && flip===a.flip && (deg===a.deg||!on)) delete LVS.fish.ang[id]; else LVS.fish.ang[id]=c; FCFG.delete(id); lvSave(); }
 const FMT=[1,0,0,1]; function fishMat(f){ const v=fishCfg(f.id), a=v.co, b=v.si; let c=1, n=0, y=1; if (!v.lock){ c=Math.cos(f.rot); n=Math.sin(f.rot); y=f.fy??(c<0?-1:1); } FMT[0]=(c*a-n*y*b)*v.fx; FMT[1]=(n*a+c*y*b)*v.fx; FMT[2]=(-c*b-n*y*a)*v.fy; FMT[3]=(-n*b+c*y*a)*v.fy; return FMT; } // made level, mirrored when it heads left so its back stays up, then turned the way it swims
 const FLIP_T=['not flipped','flipped left to right','flipped upside down','flipped both ways'], lvSvg=p=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -5396,7 +5348,7 @@ function bindRansackGroups(p, opt={}){ const R=opt.root||'#pilMain', RR=opt.rend
     inp.addEventListener('blur', ()=>setTimeout(()=>{ if(!inp.value.trim() && document.contains(inp) && document.activeElement!==inp){ ui.pgAddOpen=null; inp.hidden=true; } },200)); });
   bindCombo('pgAdd', ()=>S.collections.filter(c=>!c.event && !(p.groups||[]).includes(c.id)).map(c=>({id:c.id, label:c.name, group:catOf(c), sub:`${Object.values(c.bands||{}).reduce((a,b)=>a+b.length,0)} items`})).sort((a,b)=>(a.group==='Ransack'?0:1)-(b.group==='Ransack'?0:1)||a.group.localeCompare(b.group)), o=>{ (p.groups ||= []).push(o.id); re(); });
   $('#pgTpl') && ($('#pgTpl').onclick=()=>tplModal(c=>{ (p.groups ||= []).push(c.id); save(); RR(); }));
-  $('#pgNew') && ($('#pgNew').onclick=async ()=>{ const n=await dlg('Name of the new loot group?',{input:p.name+' finds'}); if(!n) return; const c={id:uid('pg'), name:n, group:'Ransack', tags:[], bands:{}}; S.collections.push(c); (p.groups ||= []).push(c.id); ui.pgAddOpen=c.id+'|'+S.rarities[0].id; re(); setTimeout(()=>$(R+` [data-pgadd="${CSS.escape(ui.pgAddOpen)}"]`)?.focus(),0); });
+  $('#pgNew') && ($('#pgNew').onclick=async ()=>{ const n=await dlg('Name of the new loot group?',{input:p.name+' finds'}); if(!n) return; const c=newGroup('Ransack',n); (p.groups ||= []).push(c.id); ui.pgAddOpen=c.id+'|'+S.rarities[0].id; re(); setTimeout(()=>$(R+` [data-pgadd="${CSS.escape(ui.pgAddOpen)}"]`)?.focus(),0); });
 }
 function knownLocs(){ return [...new Set([...Object.values(TMX).map(t=>t.loc), ...S.cans.map(c=>c.map), ...Object.keys(S.ransackLocations), ...(S.ransackMisc.spots||[]).map(x=>x.Location)])].sort(); }
 function ignActAdd(){ const v=($('#ignActIn').value||'').trim().split(/\s+/)[0]; if (!v) return; if (!ignoredActions().some(a=>ieq(a,v))) ignoredActions().push(v); for (const k in MAPS) MAPS[k].pmatch={}; save(); renderRansackBlock(); }
@@ -5502,15 +5454,6 @@ function renderPoolList(sel){
   const btn=(attr,v,on,t,ic,cls='')=>`<button class="plb ${on?'on':''} ${cls}" ${attr}="${esc(v)}" title="${esc(t)}" aria-pressed="${!!on}">${icon(ic,13)}</button>`, gap='<span class="plb gap"></span>';
   const ACT=poolActiveLocs(); const actPacks=new Set([...ACT].map(l=>mapRegionId(l)));
   const canLocOK=x=>{ const kk=keyForLoc(x); return !kk || mapElig(kk).trash; };
-  if (!S.fakePacks2 && hasMaps()){ const real=new Set(allPacks0().map(p=>p.id)); let n=0; S.removedPacks ||= {};
-    for (const P of [S.pools, S.trashPools]) for (const k of Object.keys(P.packs||{})) if (!real.has(k)){ if ((P.packs[k]||[]).length) (S.removedPacks[k] ||= []).push(...P.packs[k]); delete P.packs[k]; n++; }
-    for (const k of Object.keys(S.poolMeta.packs)) if (!real.has(k)){ delete S.poolMeta.packs[k]; n++; } else if (S.poolMeta.packs[k].parent && !real.has(S.poolMeta.packs[k].parent)) pmSet('packs', k, 'parent', null);
-    S.fakePacks1=S.fakePacks2=true; if (n){ toast(`Removed ${n} region entr${n===1?'y':'ies'} that aren't a mod's maps`); dirty(); save(); } }
-  if (!S.orphanFix1 && hasMaps() && S.cans.length){ // children set before entries without cans were hidden: drop their child status
-    const canLocs=new Set(S.cans.filter(c=>!c.removed).map(c=>c.map)), canPacks=new Set([...canLocs].map(l=>mapRegionId(l))); let n=0;
-    for (const [id,o] of Object.entries(S.poolMeta.packs)) if (o.parent && !canPacks.has(id)){ pmSet('packs', id, 'parent', null); n++; }
-    for (const [x,o] of Object.entries(S.poolMeta.maps)) if (o.parent && !canLocs.has(x)){ pmSet('maps', x, 'parent', null); n++; }
-    S.orphanFix1=true; if (n){ toast(`${n} region${n===1?'':'s'}/map${n===1?'':'s'} with no cans are no longer children`); dirty(); save(); } }
   const packs=allPacks().filter(p=>p.custom || actPacks.has(p.id) || sel==='pack:'+p.id); const packOK=id=>!!customReg(id)||actPacks.has(id)||packChildren(id).some(k=>actPacks.has(k));
   const AP=allPacks(); const parents=[...new Set(packs.map(p=>lootRegion(p.id)))].map(id=>AP.find(x=>x.id===id)||{id, name:id});
   const pRow=(p,child)=>{ const sc='pack:'+p.id, kids=packChildren(p.id); const off=!!PMp(p.id).off;
@@ -5787,7 +5730,7 @@ function renderTables0(){ // "Trash Cans": which loot groups reach cans, at each
       // trash first, then items: events, fish, the level's own, and at the end of each what is inherited
       const vis=DSTATE.showInh? inh : [], T=L=>L.filter(p=>p.g.trash), I=L=>L.filter(p=>!p.g.trash), body=[...T(mine).map(own1), ...T(vis).map(inhG), ...ev.map(pk=>roGroupHTML(pk,'eventGroup',gKind(pk)+gTag('event','event',eventLabel(pk.g.coll.event.trigger)))), ...mine.filter(p=>p.g.virtual).map(own1), ...I(mine).filter(p=>!p.g.virtual).map(own1), ...I(vis).map(inhG)].join('');
       return `<details class="pool-inh" ${dk('ownGroups',true)}><summary><div class="pool-sep"><span>${name}</span></div></summary>${body||`<div class="dim" style="margin:6px 0">None yet.${inh.length&&!vis.length?' Its inherited groups are hidden.':''}</div>`}</details>`; })()}
-    <div class="row" style="margin-top:10px;flex-wrap:wrap">${comboHTML('poolAdd','Add a loot group…')}<button class="sm pri" id="poolNew">+ New loot group</button>${comboHTML('tpoolAdd','Add a trash group…')}<button class="sm pri" id="tpoolNew">+ New trash group</button></div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">${comboHTML('tpoolAdd','Add a trash group…')}<button class="sm pri" id="tpoolNew">+ New trash group</button>${comboHTML('poolAdd','Add an item group…')}<button class="sm pri" id="poolNew">+ New item group</button></div>
     ${[...all,...allT].filter(g=>g.blocked||g.overridden).length?`<div class="dim" style="font-size:12px;margin-top:8px">${[...all,...allT].filter(g=>g.blocked).map(g=>`<span class="chip" style="text-decoration:line-through">${g.trash?'<span class="pill" style="font-size:9.5px">trash</span> ':''}${esc(g.name)}<button class="x" data-${g.trash?'tpoolhide':'poolhide'}="${esc(g.id)}" title="Unblock on this can" style="text-decoration:none">↺</button></span>`).join(' ')}${[...all,...allT].filter(g=>g.overridden).length?` Not rolled here (a more specific pool replaces them): ${[...all,...allT].filter(g=>g.overridden).map(g=>`<span class="chip" style="text-decoration:line-through;opacity:.7">${esc(g.name)} <span class="dim" style="font-size:10px">${scopeHTML(g.scope,11)}</span></span>`).join(' ')}`:''}</div>`:''}
     ${A.warnings.length?`<div class="note badn" style="margin-top:8px">${A.warnings.map(esc).join('<br>')}</div>`:''}</div>`;
   if (pv0 && pv0._u===can.uid && !ui.cbIso){ const q=$('#canPrev'); if (q){ q.width=pv0.width; q.height=pv0.height; q.getContext('2d').drawImage(pv0,0,0); } } if (can) $('#canPrev')._u=can.uid;
@@ -5803,12 +5746,12 @@ function renderTables0(){ // "Trash Cans": which loot groups reach cans, at each
   $$('#tblMain [data-tpoolrm]').forEach(b=>b.onclick=()=>{ const a=scopeIds(sel,'trash'); const i=a.indexOf(b.dataset.tpoolrm); if(i>=0) a.splice(i,1); re(); });
   $$('#tblMain [data-tpoolhide]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tpoolhide; can.trashBlocked ||= []; if (can.trashBlocked.includes(id)) can.trashBlocked=can.trashBlocked.filter(x=>x!==id); else can.trashBlocked.push(id); re(); });
   bindCombo('tpoolAdd', ()=>S.collections.filter(c=>c.trash && !ownT.includes(c.id)).map(c=>({id:c.id, label:c.name, group:(LEVELS.find(x=>x[0]===c.level)||[,'No level'])[1], sub:`${((c.bands||{}).common||[]).length} items`})).sort(byLevel(scopeLevel(sel))), o=>{ scopeIds(sel,'trash').push(o.id); if (can) can.trashBlocked=(can.trashBlocked||[]).filter(x=>x!==o.id); re(); });
-  $('#tpoolNew').onclick=async ()=>{ const nm=await dlg('Name of the new trash group?',{input:k==='can'? (can.garbageId||can.id)+' trash' : k==='map'? v+' trash' : k==='pack'? packName(v)+' trash' : 'New trash group'}); if(!nm) return; const c=newTrashGroup(nm); scopeIds(sel,'trash').push(c.id); save(); ui.coll=c.id; ui.band='common'; switchTab('colls'); toast('Add its trash items here'); };
+  $('#tpoolNew').onclick=async ()=>{ const nm=await dlg('Name of the new trash group?',{input:k==='can'? (can.garbageId||can.id)+' trash' : k==='map'? v+' trash' : k==='pack'? packName(v)+' trash' : newGroupName('Trash')}); if(!nm) return; const c=newGroup('Trash',nm); scopeIds(sel,'trash').push(c.id); save(); ui.coll=c.id; ui.band='common'; switchTab('colls'); toast('Add its trash items here'); };
   $$('#tblMain [data-poolunblock]').forEach(b=>b.onclick=()=>{ const [u,id]=b.dataset.poolunblock.split('|'); const c=S.cans.find(x=>x.uid===u); if(c) c.blocked=(c.blocked||[]).filter(x=>x!==id); re(); });
   if ($('#poolBlkC')) bindCombo('poolBlkC', ()=>{ const id=$('#poolBlkG').value; return cansIn(sel).filter(c=>!(c.blocked||[]).includes(id)).map(c=>({id:c.uid, label:c.garbageId||c.id, group:c.map, sub:TIERS[c.tier||0]})); }, o=>{ const c=S.cans.find(x=>x.uid===o.id); const id=$('#poolBlkG').value; if (c && id){ (c.blocked ||= []).push(id); toast(`Blocked ${(coll(id)||{}).name||id} on ${c.garbageId||c.id}`); } re(); });
   $$('#tblMain [data-poolhide]').forEach(b=>b.onclick=()=>{ const id=b.dataset.poolhide; can.blocked ||= []; if (can.blocked.includes(id)) can.blocked=can.blocked.filter(x=>x!==id); else can.blocked.push(id); re(); });
   bindCombo('poolAdd', ()=>S.collections.filter(c=>!c.event && !c.trash && !own.includes(c.id)).map(c=>({id:c.id, label:c.name, group:catOf(c)==='Ransack'? 'Ransack' : (LEVELS.find(x=>x[0]===c.level)||[,'No level'])[1], sub:`${Object.values(c.bands||{}).reduce((a,b)=>a+b.length,0)} items`})).sort((a,b)=>(a.group==='Ransack')-(b.group==='Ransack') || byLevel(scopeLevel(sel))(a,b)), o=>{ scopeIds(sel).push(o.id); if (can) can.blocked=(can.blocked||[]).filter(x=>x!==o.id); re(); });
-  $('#poolNew').onclick=async ()=>{ const nm=await dlg('Name of the new loot group?',{input:k==='can'? (can.garbageId||can.id)+' extras' : k==='map'? v+' finds' : 'New loot group'}); if(!nm) return; const c={id:uid('lg'), name:nm, group:k==='can'?'Can extras':k==='map'?'Maps':k==='pack'?'Regions':'General', tags:[], bands:{}}; S.collections.push(c); scopeIds(sel).push(c.id); save(); ui.coll=c.id; ui.band=null; switchTab('colls'); toast('Add its items here'); };
+  $('#poolNew').onclick=async ()=>{ const nm=await dlg('Name of the new loot group?',{input:k==='can'? (can.garbageId||can.id)+' extras' : k==='map'? v+' finds' : newGroupName('Standard')}); if(!nm) return; const c=newGroup('Standard',nm); scopeIds(sel).push(c.id); save(); ui.coll=c.id; ui.band=null; switchTab('colls'); toast('Add its items here'); };
   if (can){ bindCanEdit(el,can); fillCanPreview(can); }
   if (sel.startsWith('map:')){ fillMapPreview(sel.slice(4)); $$('#tblMain [data-pool-row^="can:"]').forEach(r=>{ r.onmouseenter=()=>mapPrevHover(r.dataset.poolRow.slice(4)); r.onmouseleave=()=>mapPrevHover(null); }); }
   $$('#tblMain [data-jimo]').forEach(x=>x.onchange=()=>{ const v=x.dataset.jimo; if (x.value) pmSet('packs', v, 'jimothy', x.value); else pmSet('packs', v, 'jimothy', null); save(); renderTables(); });
@@ -5991,10 +5934,7 @@ function exportEventsJson(){
 $('#colFilter').addEventListener('input', ()=>{ $('#colFilterClear').style.visibility=$('#colFilter').value?'visible':'hidden'; renderColls(); });
 $('#colFilterClear').onclick=()=>{ $('#colFilter').value=''; $('#colFilterClear').style.visibility='hidden'; renderColls(); $('#colFilter').focus(); };
 $('#colFilter').addEventListener('keydown', e=>{ if (e.key==='Escape') $('#colFilterClear').click(); });
-$('#colAdd').onclick=()=>{ const c={id:uid('lg'),name:'New item group',bands:{common:[]},group:'Standard',tags:[]}; S.collections.push(c); ui.coll=c.id; save(); renderColls(); };
-$('#colAddTrash') && ($('#colAddTrash').onclick=()=>{ const c=newTrashGroup(); ui.coll=c.id; ui.band='common'; save(); renderColls(); });
-$('#colAddEvt') && ($('#colAddEvt').onclick=()=>{ const c=newEventGroup(); ui.coll=c.id; save(); renderColls(); });
-$('#colAddGen').onclick=async ()=>{ const g=await dlg('Which generic?',{choices:Object.entries(GENERICS).map(([k,v])=>[k,v.name])}); if(!g||!GENERICS[g]) return; const c={id:uid('lg'),name:GENERICS[g].name,bands:{uncommon:[{kind:'generic',generic:g,name:GENERICS[g].name,weight:1,min:1,max:1}]},group:'Generics',tags:['generic']}; S.collections.push(c); ui.coll=c.id; save(); renderColls(); };
+$$('#colAdds [data-newg]').forEach(b=>b.onclick=()=>{ const c=newGroup(b.dataset.newg); ui.coll=c.id; ui.band=c.trash?'common':null; save(); renderColls(); const n=$('#colMain [data-c="name"]'); if (n){ n.focus(); n.select(); } });
 
 /* ============================================================
    DATA TAB
@@ -6156,7 +6096,6 @@ patch export "Data/Furniture"</pre></div>
 const LOADED={};
 const KIND_LABEL={vanilla:'vanilla files', mods:'mod files', project:'mod project', files:'files'};
 function fmetaRaw(){ try { return JSON.parse(localStorage.getItem('binning-revamped-editor-folders')||'{}'); } catch(e){ return {}; } }
-{ const fm=fmetaRaw(); if (fm.maplab){ delete fm.maplab; try { localStorage.setItem('binning-revamped-editor-folders', JSON.stringify(fm)); } catch(e){} } } // MapLab is no longer a source
 let HANDLES={}; let pendingKind=null;
 // remembered folders: names in localStorage; the handles themselves in their own IndexedDB, read only when you click
 const FMETA_KEY='binning-revamped-editor-folders';
@@ -6336,7 +6275,7 @@ async function loadOwnMaps(assets){ const dir=OWN_DIR;
 async function loadProject(h){
   let assets; try { assets=await subDir(h,'src/BinningRevamped/assets'); } catch(e){ toast(`"${h.name}" doesn't look like the Binning Revamped project (no src\\BinningRevamped\\assets)`); return false; }
   let n=0;
-  for (const name of MOD_FILES){ try { let fh; try { fh=await assets.getFileHandle(name); } catch(e0){ if (name!=='ransack.json') throw e0; fh=await assets.getFileHandle('pillage.json'); } const f=await fh.getFile(); S.modFiles[name]={path:'src/BinningRevamped/assets/'+name, text:await f.text(), loaded:new Date().toISOString(), mtime:f.lastModified}; n++; } catch(e){} }
+  for (const name of MOD_FILES){ try { const f=await (await assets.getFileHandle(name)).getFile(); S.modFiles[name]={path:'src/BinningRevamped/assets/'+name, text:await f.text(), loaded:new Date().toISOString(), mtime:f.lastModified}; n++; } catch(e){} }
   for (const [k,f] of [['br:items','Items.png'],['br:pickers','Pickers_and_upgrade_modules.png']]) try { await registerSheet(k, await (await assets.getFileHandle(f)).getFile()); } catch(e){}
   await loadOwnMaps(assets); await loadOwnArt(assets, OWN_DIR, 'project');
   save(); LOADED.project='loaded'; renderLoadButtons(); if (ui.tab==='data') renderData();
@@ -7160,8 +7099,8 @@ function renderCanMenu(){
     </div>
     <div class="cm-sum"><div><b class="ev">${gold(A.ev)}</b><span>per item${A.unpriced>0.0005?`<small title="Items without a price aren't in the value">${pct(A.unpriced,0)} of rolls not priced</small>`:''}</span></div><div><b>${pct(share(false),0)}</b><span>loot</span></div><div><b>${pct(share(true),0)}</b><span>trash</span></div><div class="cm-top"><span class="dim">Most common</span>${top5.map(i=>`<span title="${esc(i.label)}, ${pct(i.p,1)}">${i.generic?`<button class="genb" ${genAttr(i.key.slice(2),A.ctx.gen,i.q)}>${genIcon(i.key.slice(2),18,A.ctx.gen)}</button>`:/ico none/.test(iconHTML(i.key,18))?`<em style="color:${rarColor(i.rarity)}">${esc(i.label.replace(/[⟨⟩]/g,''))}</em>`:iconHTML(i.key,18)} ${pct(i.p,1)}</span>`).join('')}</div></div>
     ${fish||wst.on!==false? fishGroupHTML(c,m,fish) : ''}
-    ${sec('items','Items', `${items.length} group${items.length===1?'':'s'}`, comboHTML('cmAddLoot','Add a group or item…'), (items.map(card).join('')||'<div class="dim cm-no">No loot groups: Uncommon and better rolls find nothing.</div>')+left(groups,'loot'))}
     ${sec('trash','Trash', `${trash.length} group${trash.length===1?'':'s'}`, comboHTML('cmAddTrash','Add a trash group…'), (trash.map(card).join('')||'<div class="dim cm-no">No trash groups: Common rolls find nothing.</div>')+left(tgroups,'trash'))}
+    ${sec('items','Items', `${items.length} group${items.length===1?'':'s'}`, comboHTML('cmAddLoot','Add a group or item…'), (items.map(card).join('')||'<div class="dim cm-no">No loot groups: Uncommon and better rolls find nothing.</div>')+left(groups,'loot'))}
   </div>`;
   const nb=el.querySelector('.cm-body'); nb.scrollTop=scroll;
   const re=()=>{ save(); renderCanMenu(); renderMapInsp(); renderMapList(); draw(); };
@@ -7180,7 +7119,7 @@ function renderCanMenu(){
   $('#cmAnim').onclick=()=>previewCan(c);
   $('#cmGo').onclick=()=>{ ui.poolSel='can:'+c.uid; ui.preview.tier=c.tier||0; switchTab('tables'); };
   $('#cmDel') && ($('#cmDel').onclick=async()=>{ if (!base && !(await dlg(`Delete ${c.id}?`))) return; ui.sel=c.uid; deleteSelected(); renderCanMenu(); }); $('#cmRestore') && ($('#cmRestore').onclick=()=>{ c.removed=false; re(); });
-  $('#cmNewEvt').onclick=()=>{ const x=newEventGroup([c.map]); ui.coll=x.id; ui.band='common'; save(); closeCanMenu(); switchTab('colls'); setTimeout(()=>$('#evTrig')?.focus(),50); };
+  $('#cmNewEvt').onclick=()=>{ const x=newGroup('Event','',{maps:[c.map]}); ui.coll=x.id; ui.band='common'; save(); closeCanMenu(); switchTab('colls'); setTimeout(()=>$('#evTrig')?.focus(),50); };
   el.querySelectorAll('[data-cmopen]').forEach(a=>a.onclick=e=>{ e.preventDefault(); openCollectionTab(a.dataset.cmopen); });
   const arr=(kind,bl)=> kind==='trash'? (bl? (c.trashBlocked ||= []) : (c.trashGroups ||= [])) : (bl? (c.blocked ||= []) : (c.groups ||= []));
   const addTo=kd=>o=>{ const y=coll(o.id), a=arr(kd), K=kd==='trash'?'trashBlocked':'blocked'; if (!a.includes(y.id)) a.push(y.id); c[K]=(c[K]||[]).filter(q=>q!==y.id); toast(`Added ${y.name} to ${c.id}`); re(); };
@@ -7775,7 +7714,7 @@ function tplBands(t, fills){ const out={};
   return out; }
 function tplName(t, fills){ const f=t.nameFmt||''; if (!f) return (t.slots||[]).map(s=>fills[s.id]? itemName(fills[s.id]) : '').filter(Boolean).join(' + ') || t.name;
   return f.replace(/\{([^}]+)\}/g, (m,k)=>{ const s=(t.slots||[]).find(x=>ieq(x.label,k)||x.id===k); return s && fills[s.id]? itemName(fills[s.id]) : m; }); }
-function tplMake(t, fills, name){ const c={id:uid('lg'), name:name||tplName(t,fills), group:t.group||'Ransack', tags:[], bands:tplBands(t,fills), tpl:{id:t.id, fills:{...fills}}}; S.collections.push(c); return c; }
+function tplMake(t, fills, name){ return newGroup(t.group==='Standard'?'Standard':'Ransack', name||tplName(t,fills), {bands:tplBands(t,fills), tpl:{id:t.id, fills:{...fills}}}); }
 function tplApply(c){ const t=c.tpl && tplGet(c.tpl.id); if (!t) return false; c.bands=tplBands(t, c.tpl.fills||{}); return true; }
 function tplUses(t){ return S.collections.filter(c=>c.tpl && c.tpl.id===t.id); }
 function tplFromGroup(c){ const ids=[]; for (const b of Object.values(c.bands||{})) for (const i of b) if (i.kind!=='generic' && i.itemId && !ids.includes(i.itemId)) ids.push(i.itemId);
@@ -7934,13 +7873,7 @@ function anMerge(d, s){ const o={...d, ...s, look:{...d.look, ...(s.look||{})}, 
   if (!(s.v>=2)){ if (o.look.handle===o.look.band) o.look.handle=-1; }
   o.v=3;
   return o; }
-// 2026-12-27: the mod's 0.30.0 look, sounds and lid flights become what is shown; what was chosen before is kept as a preset
-const AN_OLDSET='My setup before 0.30'; let AN_MOVED=false;
-function anTo030(s, d){ const o=anMerge(d, s); const own=AN_SLOTS.some(([k])=>JSON.stringify(o.snd[k].list)!==JSON.stringify(anSlotDef(k).list));
-  if (own){ const p=anPresets(); let n=AN_OLDSET, i=2; while (p[n]) n=AN_OLDSET+' ('+(i++)+')'; const {can,...rest}=s; p[n]=JSON.parse(JSON.stringify(rest)); anSetPresets(p); if (!anPresets()[n]) return o; AN_MOVED=n; }
-  return {...o, snd:anNormSnd(null)}; }
-var ANS=(()=>{ const d=anDefaults(); try { const s=JSON.parse(localStorage.getItem('br-anim')||'null'); if (s){ if (s.v>=3){ const o=anMerge(d, s); if (!s.auto) o.auto={...d.auto}; return o; } const o=anTo030(s, d); localStorage.setItem('br-anim', JSON.stringify(o)); return o; } } catch(e){} return d; })();
-if (AN_MOVED) setTimeout(()=>toast(`Audio/Visuals now starts from the mod's 0.30.0 sounds. What you had is the preset "${AN_MOVED}".`), 1500);
+var ANS=(()=>{ const d=anDefaults(); try { const s=JSON.parse(localStorage.getItem('br-anim')||'null'); if (s){ const o=anMerge(d, s); if (!s.auto) o.auto={...d.auto}; return o; } } catch(e){} return d; })();
 var AN_FAV=(()=>{ try { return new Set(JSON.parse(localStorage.getItem('br-anim-fav')||'[]')); } catch(e){ return new Set(); } })();
 // "Match can": the style / band tier follow the can being viewed (plain ground: metal, Default)
 function anAuto(){ anWorld(); const A=ANS.auto||{}, c=ANR.can; if (A.style) ANS.look.style= c && canStyle(c)==='wood'? 1 : 0; if (A.band) ANS.look.band= c? Math.max(0,Math.min(6,c.tier||0)) : 0; }
